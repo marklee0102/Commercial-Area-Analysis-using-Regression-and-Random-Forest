@@ -1,110 +1,122 @@
-# Commercial-Area-Analysis-using-Regression-and-Random-Forest
+[README.md](https://github.com/user-attachments/files/35975748/README.md)
+# Commercial District Footfall Analysis
 
-**Big Data Analytics Team Project | July–December 2025**  
-기후 위기에 따른 취약 상권 영향 분석 — 기상·매출 EDA 및 Pivot B
+**Big Data Analytics | Team Project | Multiple Linear Regression & Random Forest**
 
-This project examines how commercial district characteristics relate to foot-traffic patterns in Gangnam-gu, Seoul, and Chuncheon-si. The team initially compared weather-related changes in card sales by region and industry, then moved to a 500 m grid-based analysis to capture differences within each region and the coexistence of multiple business types.
+## Project Overview
 
-My work focused on exploratory analysis of weather and sales, validation of the shared grid-level dataset, feature engineering, regression modeling, and comparative model evaluation. Spatial data integration and commercial-feature definitions were shared team tasks.
+This team project investigates commercial-district activity in Gangnam-gu and Chuncheon, South Korea. The initial analysis explored sales and weather conditions. The project then shifted to a 500 m grid-based analysis to examine how local business composition relates to the distribution of foot traffic across four time bands.
 
-## Results
+The modeling work (Pivot B) compares interpretable statistical models and nonlinear machine learning models using the same input features and repeated cross-validation.
 
-Using the same ten predictors and cross-validation splits, Random Forest improved mean cross-validated R² from **0.248 to 0.361 (+0.113)** compared with OLS. Afternoon RMSE decreased from **2.862 to 2.476 percentage points (13.5%)**. OLS performed slightly better in the morning; Random Forest performed better in the other three time bands.
+## Key Results
 
-| Time band | OLS R² | RF R² | Spline R² | OLS RMSE | RF RMSE | Spline RMSE |
-|---|---:|---:|---:|---:|---:|---:|
-| Dawn (00–05) | 0.1235 | 0.2776 | 0.2010 | 1.0871 | 0.9869 | 1.0379 |
-| Morning (06–11) | 0.3631 | 0.3445 | 0.3472 | 1.9634 | 1.9920 | 1.9878 |
-| Afternoon (12–17) | 0.1351 | 0.3526 | 0.2924 | 2.8622 | 2.4764 | 2.5890 |
-| Evening (18–23) | 0.3694 | 0.4681 | 0.4196 | 2.6833 | 2.4645 | 2.5743 |
-| Mean | 0.2478 | 0.3607 | 0.3150 | 2.1490 | 1.9800 | 2.0473 |
+| Metric | OLS | Random Forest | Change |
+|---|---:|---:|---:|
+| Mean cross-validated R² | 0.248 | 0.361 | +0.113 |
+| Afternoon CV RMSE (percentage points) | 2.8622 | 2.4764 | −13.5% |
 
-R² and RMSE are calculated from out-of-fold predictions. RMSE is measured in percentage points; the mean is an unweighted average across the four time bands. Values are from the final notebook's stored execution results.
+Random Forest improved validation R² in three of four time bands. OLS performed better in the morning and was retained for coefficient interpretation.
 
-## Data and feature engineering
+## My Contribution
 
-The team used SKT foot-traffic indicators and Shinhan Card transaction data provided through BIGCONTEST, Korea Meteorological Administration weather observations, SGIS geographic information, and commercial store information.
+- Conducted exploratory analyses of sales, rainfall intensity, heat sensitivity and regional differences.
+- Carried out Pivot B analysis of time-of-day and monthly foot traffic patterns using the team's preprocessed data.
+- Constructed grid-level model inputs and compared OLS, hierarchical regression, interaction models, spline regression and Random Forest.
+- Evaluated model performance under a common cross-validation procedure and checked the reproducibility of the reported results.
 
-| Input | Size | Purpose |
-|---|---:|---|
-| `Pivot_B_ready.csv` | 1,782 × 45 | Monthly grid-level features and activity indicators |
-| `Pivot_B_summary.csv` | 192 × 74 | Region, month, feature and criterion-status summaries |
-| `weather_monthly.csv` | 12 × 17 | Monthly weather indicators and coverage |
-| Grid-level model dataset | 297 × 17 | Identifiers, store count, predictors and targets |
+## Dataset & Feature Engineering
 
-- 297 grids: 133 in Gangnam-gu and 164 in Chuncheon-si; six monthly observations per grid.
-- Eight binary commercial-feature flags: education, legal/accounting, consulting/advertising, clinics, fashion retail, food/beverage, lodging and beauty services. A grid may satisfy multiple criteria or none.
-- Two additional predictors: region (`is_chuncheon`) and `log_store_count = log1p(store_count)`.
-- Four continuous targets: monthly activity shares for dawn, morning, afternoon and evening, averaged equally across six months.
-
-Monthly activity share = 100 × sum of hourly foot-traffic indicators in the band / sum of all 24 hourly indicators.
-
-Validated file hashes, schemas, unique grid-month keys, observation coverage, nonnegative hourly indicators, positive denominators and shares summing to 100%. No missing or non-finite values were present in the final model inputs. Incomplete weather observations were retained as missing rather than imputed; weather variables were not included in the Pivot B models.
-
-## Modeling and validation
-
-| Method | Implementation |
+| Item | Description |
 |---|---|
-| Multiple Linear Regression | Four OLS models with intercept and HC3 robust standard errors for coefficient inference |
-| Hierarchical Regression | Region → log store count → eight commercial-feature flags; HC3 joint F-tests with Holm correction |
-| Interaction Regression | Region × commercial-feature interactions; compared adjusted R², AIC, BIC and joint tests |
-| Random Forest | Multi-output regression; 300 trees, minimum leaf size 5, all features considered at each split, bootstrap sampling, squared-error criterion |
-| Spline Regression | Cubic B-spline transformation of log store count; five quantile knots, fitted within each training fold; other predictors passed through unchanged |
+| Study period | July–December 2025 |
+| Spatial unit | 500 m grids |
+| Study areas | Gangnam-gu (133 grids), Chuncheon (164 grids) |
+| Grid-month input | 1,782 rows × 45 columns |
+| Group-level summary | 192 rows × 74 columns |
+| Modeling dataset | 297 grid-level observations, 10 predictors, 4 targets |
 
-The final evaluation used region-stratified 5-fold cross-validation repeated with seeds 42–46. All three predictive models used identical splits. Each repetition generated out-of-fold predictions for all 297 grids, calculated metrics by time band and averaged the results across five repetitions. Random Forest seeds were set to `42 + k` for split index `k` (0–24).
+The target variables are six-month mean foot traffic shares for 00:00–05:59, 06:00–11:59, 12:00–17:59 and 18:00–23:59. Monthly shares are averaged with equal weights for each grid, rather than treating repeated observations of the same grid as independent samples.
 
-## Findings
+The predictors are region, log(1 + mean store count), and eight binary business-characteristic indicators: education, legal/accounting, consulting/advertising, clinics, fashion retail, food/beverage, lodging and beauty services. Business indicators may overlap. Weather data were examined descriptively but were not used in the predictive models.
 
-- All 32 region–feature–criterion groups had their largest six-month average share in the afternoon (39.6–43.2%).
-- Education and beauty-service flags were associated with evening shares higher by 1.97 and 2.73 percentage points, respectively, conditional on the other predictors. Maximum VIF was 1.739.
-- Adding the eight commercial-feature flags to region and store count increased in-sample evening R² by 0.1956. The RF Basic vs Full comparison also showed additional predictive information in every time band.
-- The regional interaction model increased complexity and worsened AIC/BIC across all four bands; the simpler OLS specification was retained for interpretation.
+Input checks included file integrity, duplicate grid-month keys, six monthly observations per grid and time-band shares summing to 100%.
 
-## Notebook and reproduction
+## Analysis Workflow
 
-The main analysis is `notebooks/JW/pivot/Pivot_B.ipynb`. Earlier weather and sales EDA notebooks are located under `notebooks/JW/EDA/` in the original team project.
-
-| Cells | Analysis |
-|---|---|
-| 0–1 | Environment setup, data integrity and input validation |
-| 2–6 | Group comparisons, monthly changes, weather context, hourly profiles and paired changes |
-| 7 | OLS, predictor correlations, VIF and coefficient inference |
-| 8–9 | Hierarchical and regional interaction models |
-| 10–11 | Random Forest, Spline Regression, cross-validation and reference-metric checks |
-
-### Environment
-
-Python, Jupyter, pandas, NumPy, Matplotlib, statsmodels and scikit-learn.
-
-Recorded final execution versions: scikit-learn `1.9.0`, NumPy `2.4.4`, pandas `3.0.3`. Exact versions of the remaining dependencies were not recorded in the final model output.
-
-```bash
-python -m pip install jupyter pandas numpy matplotlib statsmodels scikit-learn
+```mermaid
+flowchart TD
+    A[Team-preprocessed grid-month data] --> B[Data validation and exploratory analysis]
+    B --> C[Grid-level aggregation and feature engineering]
+    C --> D[OLS baseline and model diagnostics]
+    D --> E[Hierarchical and interaction regression]
+    C --> F[Spline regression and Random Forest]
+    D --> G[Repeated cross-validation]
+    F --> G
+    G --> H[Model comparison and interpretation]
 ```
 
-### Run
+## Statistical Modeling
 
-1. Obtain authorized access to the original team input files. Cell 0 expects the following input layout:
+Four OLS models were fitted using the same 10 predictors, one model per time band. The design matrix had rank 11 including the intercept, and the maximum variance inflation factor (VIF) was 1.739. HC3 robust standard errors were used for coefficient inference.
 
-   ```text
-   data/master/pivot/
-     Pivot_B_ready.csv
-     Pivot_B_summary.csv
-     data_dictionary.csv
-   reports/spatial_pivot/shared/analysis_ready_v1_slim/
-     weather_monthly.csv
-     manifest.csv
-     README.md
-   ```
+Hierarchical regression evaluated the incremental explanatory value of business characteristics after controlling for region and store count. Joint HC3 F-tests with Holm correction supported additional explanatory value in all four time bands. Region-by-business interactions increased adjusted R² slightly but also increased AIC and BIC in every band; the simpler OLS specification was retained for interpretation.
 
-2. Set `ROOT` in Cell 0 to the local project directory. Keep the data dictionary and manifest consistent with the input files.
-3. Open `Pivot_B.ipynb` in Jupyter or VS Code, select the Python environment, and run Cells 0–11 in order.
-4. Review the cross-validation results in Cells 10–11. The final server run matched all 20 reference values (12 R² and 8 RMSE values) to four decimal places after restoring the additional modeling cells and cross-validation configuration.
+Recorded OLS implementation excerpt:
 
-The notebook depends on the original team data and support files. It is not a self-contained public-data pipeline. Access and redistribution rights must be confirmed before publishing data or shared team code.
+```python
+model = sm.OLS(y, X, missing="raise").fit(
+    cov_type="HC3", use_t=True
+)
+```
 
-## Limitations
+## Nonlinear Modeling & Evaluation
 
-The models estimate six-month average activity shares for held-out grids within the two study regions. They do not forecast future foot-traffic levels or climate-related economic losses. The targets sum to 100%, nearby grids may be dependent, and several commercial-feature groups are small. No independent test set, spatial block validation or systematic hyperparameter search was performed. The cross-validation configuration was reconstructed against earlier results, so numerical reproduction does not constitute independent model validation.
+The nonlinear comparison included spline regression (five quantile knots, degree 3, applied to log store count) and multi-output Random Forest. Basic models used region and log store count; full models added the eight business indicators.
 
-Future work should incorporate longer daily time series, weather, sales and accessibility features, with temporal and spatial validation before making risk predictions.
+Recorded Random Forest configuration (where `k` indexes the cross-validation splits):
+
+```python
+RandomForestRegressor(
+    n_estimators=300,
+    min_samples_leaf=5,
+    max_features=1.0,
+    criterion="squared_error",
+    bootstrap=True,
+    random_state=42 + k,
+    n_jobs=2,
+)
+```
+
+All full models were compared using the same region-stratified 5-fold splits, repeated five times (25 splits; split seeds 42–46). Metrics were R² and RMSE on held-out grids. The following are the recorded cross-validation results, not training-set scores.
+
+| Time band | OLS R² | Spline R² | RF R² | OLS RMSE (pp) | RF RMSE (pp) |
+|---|---:|---:|---:|---:|---:|
+| Early morning | 0.1235 | 0.2010 | 0.2776 | 1.0871 | 0.9869 |
+| Morning | 0.3631 | 0.3472 | 0.3445 | 1.9634 | 1.9920 |
+| Afternoon | 0.1351 | 0.2924 | 0.3526 | 2.8622 | 2.4764 |
+| Evening | 0.3694 | 0.4196 | 0.4681 | 2.6833 | 2.4645 |
+
+See [cross-validation results](results/model_comparison.csv) for the numeric comparison.
+
+## Findings & Limitations
+
+- Random Forest provided the largest improvement in afternoon R² (+0.2175) and reduced afternoon RMSE by 13.5% relative to OLS.
+- Adding the business indicators improved Random Forest CV R² across all four time bands.
+- OLS and spline regression both identified positive conditional associations between education/beauty services and evening activity shares.
+- All reported CV R² values remain below 0.5. The analysis describes grid-level mean shares, not future population counts or causal effects.
+- Spatial block cross-validation and independent future-period validation were not performed. Transport, land use and weather features could be evaluated in future work.
+
+## Tools
+
+Python · pandas · NumPy · statsmodels · scikit-learn · Jupyter Notebook · VS Code
+
+## Repository Contents & Reproducibility
+
+```text
+README.md
+results/
+    model_comparison.csv
+```
+
+This initial repository package documents the methods and recorded experiment results. The original analysis notebook (`Pivot_B.ipynb`, Cells 0–11) and exploratory notebooks are not included in this package. The code fragments above are excerpts, not a standalone runnable pipeline. Original team datasets are not included; data and code publication are subject to permission from the team and data providers. No independent re-run has been conducted in preparing this package.
