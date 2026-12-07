@@ -1,4 +1,3 @@
-[README.md](https://github.com/user-attachments/files/35975748/README.md)
 # Commercial District Footfall Analysis
 
 **Big Data Analytics | Team Project | Multiple Linear Regression & Random Forest**
