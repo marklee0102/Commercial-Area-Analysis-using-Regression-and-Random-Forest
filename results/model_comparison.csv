@@ -1,0 +1,5 @@
+time_band,ols_cv_r2,spline_cv_r2,random_forest_cv_r2,ols_cv_rmse_pp,random_forest_cv_rmse_pp
+Early morning,0.1235,0.2010,0.2776,1.0871,0.9869
+Morning,0.3631,0.3472,0.3445,1.9634,1.9920
+Afternoon,0.1351,0.2924,0.3526,2.8622,2.4764
+Evening,0.3694,0.4196,0.4681,2.6833,2.4645
