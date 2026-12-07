@@ -1,4 +1,4 @@
-# Commercial District Activity Modeling
+# Commercial-Area-Analysis-using-Regression-and-Random-Forest
 
 **Big Data Analytics Team Project | July–December 2025**  
 기후 위기에 따른 취약 상권 영향 분석 — 기상·매출 EDA 및 Pivot B
